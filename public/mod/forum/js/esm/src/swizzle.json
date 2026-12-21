@@ -15,6 +15,22 @@
     "eject": "risky",
     "wrap": "risky"
   },
+  "discussionlist/components/EmptyState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "discussionlist/components/ErrorState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "discussionlist/components/ListHeader": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "discussionlist/components/LoadingState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
   "discussionlist/components/Notices": {
     "eject": "risky",
     "wrap": "risky"
@@ -26,17 +42,5 @@
   "local/mds/Card": {
     "eject": "prohibited",
     "wrap": "prohibited"
-  },
-  "discussionlist/components/EmptyState": {
-    "eject": "risky",
-    "wrap": "risky"
-  },
-  "discussionlist/components/ErrorState": {
-    "eject": "risky",
-    "wrap": "risky"
-  },
-  "discussionlist/components/LoadingState": {
-    "eject": "risky",
-    "wrap": "risky"
   }
 }

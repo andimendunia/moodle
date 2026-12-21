@@ -24,6 +24,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {useDiscussionList} from '@moodle/lms/mod_forum/discussionlist/useDiscussionList';
+import type {DiscussionListQuery} from '@moodle/lms/mod_forum/discussionlist/useDiscussionList';
+import DiscussionCard from '@moodle/lms/mod_forum/discussionlist/components/DiscussionCard';
+import EmptyState from '@moodle/lms/mod_forum/discussionlist/components/EmptyState';
+import ErrorState from '@moodle/lms/mod_forum/discussionlist/components/ErrorState';
+import ListHeader from '@moodle/lms/mod_forum/discussionlist/components/ListHeader';
+import LoadingState from '@moodle/lms/mod_forum/discussionlist/components/LoadingState';
+import Notices from '@moodle/lms/mod_forum/discussionlist/components/Notices';
+
 export type DiscussionListProps = {
     /** The forum instance id. */
     forumId: number;
@@ -40,6 +49,8 @@ export type DiscussionListProps = {
     sortOrder: number;
     /** The initial page, starting at 0. */
     page: number;
+    /** The number of discussions per page, already within the limits of the route. */
+    perPage: number;
     /**
      * The initial group id, from groups_get_activity_group().
      * 0 means no specific group: all participants, or the forum does not use groups.
@@ -50,11 +61,63 @@ export type DiscussionListProps = {
 /**
  * Render the discussion list.
  *
- * Empty for now: the data, cards and controls arrive in later tickets.
+ * A failed request shows the error state, never the empty state, so a failure does not look like a forum without
+ * discussions. The loading state shows only until the first response: after that, the list stays on screen while
+ * a new one loads.
  *
- * @param _props Component props, not used yet.
+ * @param props Component props.
+ * @param props.forumId The forum instance id.
+ * @param props.sortOrder The initial sort order.
+ * @param props.page The initial page.
+ * @param props.perPage The number of discussions per page.
+ * @param props.groupId The initial group id.
  * @returns The list root element.
  */
-export default function DiscussionList(_props: DiscussionListProps) {
-    return <div className='mod_forum-discussionlist' />;
+export default function DiscussionList({forumId, sortOrder, page, perPage, groupId}: DiscussionListProps) {
+    const initialQuery: DiscussionListQuery = {sortOrder, page, perPage};
+    // An explicit 0 asks the route for all participants, which it refuses to users who cannot see them. Without a
+    // group id the route uses the current group, the same group the page shows.
+    if (groupId > 0) {
+        initialQuery.groupId = groupId;
+    }
+
+    const {error, items, data} = useDiscussionList(forumId, initialQuery);
+
+    if (error) {
+        return (
+            <div className='mod_forum-discussionlist'>
+                <ErrorState />
+            </div>
+        );
+    }
+
+    if (!data) {
+        return (
+            <div className='mod_forum-discussionlist'>
+                <LoadingState />
+            </div>
+        );
+    }
+
+    const tracked = data.forum.userstate.tracked === 1;
+
+    return (
+        <div className='mod_forum-discussionlist'>
+            <Notices notices={data.notices} />
+            {items.length === 0 && <EmptyState />}
+            {items.length > 0 && (
+                <div className='mod_forum-discussionlist-container'>
+                    <ListHeader />
+                    {/* Safari drops the list semantics of a list styled with list-style: none, so the role is explicit. */}
+                    <ul className='mod_forum-discussionlist-items' role='list'>
+                        {items.map(summary => (
+                            <li key={summary.id} className='mod_forum-discussionlist-item'>
+                                <DiscussionCard summary={summary} tracked={tracked} />
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </div>
+    );
 }

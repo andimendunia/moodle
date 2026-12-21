@@ -468,7 +468,7 @@ class forums {
      *
      * @return int
      */
-    private static function get_max_perpage(): int {
+    public static function get_max_perpage(): int {
         global $CFG;
         return max(self::MAX_PERPAGE, (int) ($CFG->forum_manydiscussions ?? 0));
     }

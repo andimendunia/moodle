@@ -259,6 +259,12 @@ switch ($forum->get_type()) {
             \mod_forum\util\feature_flags::is_react_discussion_list_enabled() &&
             in_array($forum->get_type(), ['general', 'eachuser', 'qanda', 'news'], true)
         ) {
+            // The route rejects a page size outside its limits, so keep the one from the URL or the site setting within them.
+            // Like in the old list, 0 or less means the default page size.
+            $perpage = $pagesize > 0
+                ? min($pagesize, \mod_forum\route\api\forums::get_max_perpage())
+                : \mod_forum\route\api\forums::DEFAULT_PERPAGE;
+
             // Mount the React discussion list for the list forum types.
             echo \core\output\html_writer::react_component(
                 '@moodle/lms/mod_forum/discussionlist/DiscussionList',
@@ -269,6 +275,7 @@ switch ($forum->get_type()) {
                     'type' => $forum->get_type(),
                     'sortOrder' => (int) $sortorder,
                     'page' => max(0, (int) $pageno),
+                    'perPage' => (int) $perpage,
                     'groupId' => (int) $groupid,
                 ],
             );

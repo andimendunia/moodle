@@ -448,6 +448,44 @@ span.unread {
     }
 }
 
+/* Discussion list: one container holding the header and the cards. */
+.mod_forum-discussionlist-container {
+    overflow: hidden;
+    background-color: var(--mds-bg-surface-default);
+    border: var(--mds-stroke-weight-sm) solid var(--mds-border-subtle);
+    border-radius: var(--mds-border-radius-md);
+}
+
+/* The end area wraps below the start area when both do not fit on one line. */
+.mod_forum-discussionlist-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mds-spacing-sm);
+    padding: var(--mds-spacing-md);
+    border-bottom: var(--mds-stroke-weight-sm) solid var(--mds-border-subtle);
+}
+
+.mod_forum-discussionlist-header-start,
+.mod_forum-discussionlist-header-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mds-spacing-sm);
+}
+
+.mod_forum-discussionlist-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The list draws the divider between cards, so the container's border closes the last one. */
+.mod_forum-discussionlist-item + .mod_forum-discussionlist-item {
+    border-top: var(--mds-stroke-weight-sm) solid var(--mds-border-subtle);
+}
+
 /* Discussion list state placeholders (MDS tokens). */
 .mod_forum-discussionlist-loading {
     overflow: hidden;
@@ -555,13 +593,7 @@ span.unread {
 .mod_forum-discussioncard {
     position: relative;
     background-color: var(--mds-bg-surface-default);
-    border-bottom: 1px solid var(--mds-border-subtle);
     cursor: pointer;
-}
-
-/* The list container's border closes the list, so omit the divider on the last card. */
-.mod_forum-discussioncard:last-child {
-    border-bottom: 0;
 }
 
 /* Let the card's default and hover background show through the inner Card placeholder. */
