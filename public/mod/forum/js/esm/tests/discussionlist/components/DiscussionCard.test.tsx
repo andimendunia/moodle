@@ -35,6 +35,11 @@ jest.mock('@moodlehq/design-system', () => ({
         <span data-testid='ds-badge' data-variant={variant}>{label}</span>
     ),
     Tag: ({content, type, ...props}: {content: string; type: string; href: string}) => <a {...props}>{content}</a>,
+    FavouriteButton: ({selected, ...props}: {selected?: boolean}) => <button type='button' aria-pressed={selected} {...props} />,
+    Dropdown: ({label, children}: {label: string; children: unknown}) => (
+        <div><button type='button' aria-label={label} /><div role='menu'>{children as never}</div></div>
+    ),
+    DropdownItemAction: ({label}: {label: string}) => <button type='button' role='menuitem'>{label}</button>,
 }), {virtual: true});
 
 const CREATED = Date.UTC(2026, 8, 2, 12, 0) / 1000;
@@ -79,6 +84,8 @@ const makeSummary = (
         locked: false,
         timed: {istimed: false, visible: true},
         times: {modified: CREATED + 86400, start: 0, end: 0, locked: 0, created: CREATED},
+        userstate: {favourited: false, subscribed: false},
+        capabilities: {subscribe: false, move: false, pin: false, post: false, manage: false, favourite: false},
         urls: {
             view: 'https://example.test/mod/forum/discuss.php?d=5',
             viewlatest: 'https://example.test/mod/forum/discuss.php?d=5#p9',
@@ -124,7 +131,15 @@ describe('DiscussionCard', () => {
         mock('timedhiddenuntil', 'mod_forum', 'Hidden until 1 January');
         mock('unreadcount', 'mod_forum', '38 unread');
         mock('unreadpostsnumber', 'mod_forum', '38 unread posts');
+        mock('actions', 'core', 'Actions');
+        mock('addtofavourites', 'mod_forum', 'Star this discussion');
+        mock('subscribediscussion', 'mod_forum', 'Subscribe to this discussion');
         (globalThis as any).mockAmdModule('core/user_date', {get: jest.fn().mockResolvedValue(['1 January'])});
+        window.matchMedia = jest.fn().mockReturnValue({
+            matches: false,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+        }) as unknown as typeof window.matchMedia;
     });
 
     it('renders an article named by its stretched title link', async() => {
@@ -332,6 +347,28 @@ describe('DiscussionCard', () => {
 
         expect(screen.queryByRole('link', {name: '38 unread posts'})).not.toBeInTheDocument();
         expect(screen.getAllByRole('link')).toHaveLength(1);
+    });
+
+    it('puts the actions beside the content in the top row, outside the title link', async() => {
+        const capabilities = {subscribe: true, move: false, pin: false, post: false, manage: false, favourite: true};
+        const {container} = await renderCard(makeSummary('Exam format', {capabilities}));
+
+        const top = container.querySelector('.mod_forum-discussioncard-top')!;
+        const actions = top.querySelector('.mod_forum-discussioncard-top > .mod_forum-discussionactions')!;
+        expect(top.querySelector('.mod_forum-discussioncard-top > .mod_forum-discussioncard-content')).not.toBeNull();
+        expect(actions.querySelectorAll('button')).toHaveLength(2);
+        expect(screen.getByRole('link', {name: 'Exam format'})).not.toContainElement(actions as HTMLElement);
+        expect(screen.getAllByRole('link')).toHaveLength(1);
+        expect(screen.getByRole('article', {name: 'Exam format'})).toContainElement(
+            screen.getByRole('button', {name: 'Star this discussion'}),
+        );
+    });
+
+    it('renders no actions for a row with no capabilities', async() => {
+        const {container} = await renderCard(makeSummary('Exam format'));
+
+        expect(container.querySelector('.mod_forum-discussionactions')).toBeNull();
+        expect(screen.queryAllByRole('button')).toHaveLength(0);
     });
 
     it('shows the badges of each card only', async() => {

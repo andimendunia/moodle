@@ -1,4 +1,8 @@
 {
+  "discussionlist/components/DiscussionActions": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
   "discussionlist/components/DiscussionBadges": {
     "eject": "risky",
     "wrap": "risky"

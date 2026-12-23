@@ -28,6 +28,7 @@ import String from '@moodle/lms/core/String';
 import {Card} from '@moodle/lms/mod_forum/local/mds/Card';
 import DiscussionBadges, {isTimedHidden} from '@moodle/lms/mod_forum/discussionlist/components/DiscussionBadges';
 import DiscussionUnread from '@moodle/lms/mod_forum/discussionlist/components/DiscussionUnread';
+import DiscussionActions from '@moodle/lms/mod_forum/discussionlist/components/DiscussionActions';
 
 export type DiscussionCardProps = {
     /** The discussion summary from the discussion list route. */
@@ -68,7 +69,7 @@ const formatDate = (timestamp: number): {text: string; iso: string} => {
  * Render a discussion as an article labelled by its title link.
  *
  * The title link names the article (stretched across the card), while the author name and reply
- * count are plain text. The unread count is a separate link, so each control of the card stays
+ * count are plain text. The unread count and the actions are separate controls, so each stays
  * reachable by keyboard on its own.
  *
  * A timed discussion that students cannot see now is dimmed.
@@ -92,27 +93,32 @@ export default function DiscussionCard({summary, tracked}: DiscussionCardProps) 
     return (
         <article className={classes.join(' ')} aria-labelledby={titleId}>
             <Card>
-                <DiscussionBadges discussion={discussion} />
-                <h2 className='mod_forum-discussioncard-title'>
-                    {/* The name comes from format_string() and is already escaped HTML. */}
-                    <a
-                        id={titleId}
-                        className='stretched-link'
-                        href={discussion.urls.view}
-                        dangerouslySetInnerHTML={{__html: discussion.name}}
-                    />
-                </h2>
-                <div className='mod_forum-discussioncard-author'>
-                    <Avatar
-                        size='sm'
-                        alt=''
-                        imageSrc={firstpostauthor.urls.profileimage ?? undefined}
-                        initials={firstpostauthor.initials ?? undefined}
-                    />
-                    <span className='visually-hidden'><String identifier='startedby' component='mod_forum' /></span>
-                    <span>{firstpostauthor.fullname}</span>
-                    <span aria-hidden='true'>-</span>
-                    <time dateTime={created.iso}>{created.text}</time>
+                <div className='mod_forum-discussioncard-top'>
+                    <div className='mod_forum-discussioncard-content'>
+                        <DiscussionBadges discussion={discussion} />
+                        <h2 className='mod_forum-discussioncard-title'>
+                            {/* The name comes from format_string() and is already escaped HTML. */}
+                            <a
+                                id={titleId}
+                                className='stretched-link'
+                                href={discussion.urls.view}
+                                dangerouslySetInnerHTML={{__html: discussion.name}}
+                            />
+                        </h2>
+                        <div className='mod_forum-discussioncard-author'>
+                            <Avatar
+                                size='sm'
+                                alt=''
+                                imageSrc={firstpostauthor.urls.profileimage ?? undefined}
+                                initials={firstpostauthor.initials ?? undefined}
+                            />
+                            <span className='visually-hidden'><String identifier='startedby' component='mod_forum' /></span>
+                            <span>{firstpostauthor.fullname}</span>
+                            <span aria-hidden='true'>-</span>
+                            <time dateTime={created.iso}>{created.text}</time>
+                        </div>
+                    </div>
+                    <DiscussionActions discussion={discussion} />
                 </div>
                 <div className='mod_forum-discussioncard-footer'>
                     <span>

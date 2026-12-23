@@ -584,7 +584,42 @@ span.unread {
     z-index: 2;
 }
 
+/* The top row holds the content and the actions; the title wraps before the actions. */
+.mod_forum-discussioncard-top {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mds-spacing-xs);
+}
+
+.mod_forum-discussioncard-content {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.mod_forum-discussionactions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--mds-spacing-sm);
+    /* Keep the controls clickable above .stretched-link. */
+    position: relative;
+    z-index: 2;
+}
+
+/* The menu is portalled outside the card, so it needs a stacking order above .stretched-link (Bootstrap's dropdown layer). */
+.mds-dropdown-menu:has(> .mod_forum-discussionactions-menu) {
+    z-index: 1000;
+}
+
+.mod_forum-discussionactions-menu {
+    display: contents;
+}
+
 @media (min-width: 576px) {
+    .mod_forum-discussioncard-top {
+        gap: var(--mds-spacing-md);
+    }
+
     .mod_forum-discussioncard-footer {
         justify-content: flex-end;
     }
