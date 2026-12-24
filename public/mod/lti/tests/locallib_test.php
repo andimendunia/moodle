@@ -1265,6 +1265,17 @@ MwIDAQAB
     }
 
     /**
+     * Test that the string for the empty keyset cache error is defined.
+     *
+     * This only checks the string. lti_verify_with_keyset() catches the exception itself, so its message cannot be asserted.
+     *
+     * @coversNothing
+     */
+    public function test_no_cached_keyset_string_exists(): void {
+        $this->assertTrue(get_string_manager()->string_exists('errornocachedkeysetfound', 'mod_lti'));
+    }
+
+    /**
      * Test lti_verify_jwt_signature().
      */
     public function test_lti_verify_jwt_signature_with_lti2(): void {
